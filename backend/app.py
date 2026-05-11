@@ -7,24 +7,29 @@ from dotenv import load_dotenv
 from api import api
 from database import db
 from sqlalchemy import text
+
 load_dotenv()
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://user:password@db:5435/lab5db')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://user:password@db:5432/lab6db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['CONSUL_URL'] = os.getenv('CONSUL_URL', 'http://consul:8500')
 
 db.init_app(app)
 
 with app.app_context():
-    db.create_all()
+    db.create_all()   
 
 api.init_app(app)
 
 # Регистрация discovery blueprint
 from api.discovery import bp as discovery_bp
 app.register_blueprint(discovery_bp)
+
+# Регистрация generator blueprint
+from api.v1.generator import bp as generator_bp
+app.register_blueprint(generator_bp)
 
 # Автоматическая регистрация в Consul при старте
 def register_with_consul():

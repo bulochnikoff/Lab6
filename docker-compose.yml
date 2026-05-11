@@ -32,7 +32,7 @@ services:
     build: ./backend
     container_name: lab6_backend
     ports:
-      - "5003:5000"
+      - "5000:5000"
     environment:
       - PORT=5000
       - DATABASE_URL=postgresql://user:password@db:5432/lab6db
@@ -54,6 +54,19 @@ services:
       - backend
     networks:
       - app-network
+
+  generator:
+    build: ./generator
+    container_name: lab6_generator
+    environment:
+      - BACKEND_URL=http://backend:5000
+      - GENERATOR_INTERVAL=5
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - app-network
+
 
 volumes:
   postgres_data:
